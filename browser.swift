@@ -166,6 +166,7 @@ final class Browser: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.backgroundColor = chrome
+        window.alphaValue = 0.94
         window.minSize = NSSize(width: 520, height: 360)
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
