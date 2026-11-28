@@ -42,9 +42,6 @@ final class HotkeyLauncher: NSObject, NSApplicationDelegate {
             return source
         }
 
-        if hotkeysActive {
-            print("Mandarin Browser · ⌃⇧⌘M открыть · ⌃⇧⌘X закрыть · Control+C завершить слушатель")
-        }
         openBrowser()
         if browser == nil && !hotkeysActive { NSApp.terminate(nil) }
     }
