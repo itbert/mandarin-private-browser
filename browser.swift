@@ -128,6 +128,7 @@ final class Browser: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     private let tabStrip = NSStackView()
     private let pageView = NSView()
     private let status = NSTextField(wrappingLabelWithString: "")
+    private let opacityLabel = NSTextField(labelWithString: "")
     private let chrome = NSColor(srgbRed: 0.16, green: 0.07, blue: 0.09, alpha: 1)
     private let surface = NSColor(srgbRed: 0.25, green: 0.12, blue: 0.15, alpha: 1)
     private let accent = NSColor(srgbRed: 1, green: 0.62, blue: 0.47, alpha: 1)
@@ -166,7 +167,6 @@ final class Browser: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.backgroundColor = chrome
-        window.alphaValue = 0.94
         window.minSize = NSSize(width: 520, height: 360)
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
@@ -232,7 +232,9 @@ final class Browser: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         tabRow.distribution = .fill
         tabRow.alignment = .centerY
         tabRow.spacing = 10
-        let toolbar = NSStackView(views: [back, forward, reload, home, addressWell, history, allDesktops, onTop])
+        let toolbar = NSStackView(views: [
+            back, forward, reload, home, addressWell, history, allDesktops, onTop, makeOpacityControl()
+        ])
         toolbar.distribution = .fill
         toolbar.spacing = 6
         toolbar.alignment = .centerY
@@ -312,6 +314,40 @@ final class Browser: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             }
             return nil
         }
+    }
+
+    private func makeOpacityControl() -> NSStackView {
+        let savedOpacity = preferences.object(forKey: "windowOpacity") as? Double ?? 0.94
+        let slider = NSSlider(
+            value: savedOpacity, minValue: 0.65, maxValue: 1,
+            target: self, action: #selector(changeOpacity(_:))
+        )
+        slider.isContinuous = true
+        slider.controlSize = .small
+        slider.toolTip = "Непрозрачность окна"
+        slider.setAccessibilityLabel("Непрозрачность окна")
+        slider.widthAnchor.constraint(equalToConstant: 72).isActive = true
+
+        opacityLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        opacityLabel.textColor = ink
+        opacityLabel.alignment = .right
+        opacityLabel.widthAnchor.constraint(equalToConstant: 34).isActive = true
+        applyOpacity(slider.doubleValue)
+
+        let control = NSStackView(views: [slider, opacityLabel])
+        control.alignment = .centerY
+        control.spacing = 4
+        return control
+    }
+
+    @objc private func changeOpacity(_ slider: NSSlider) {
+        applyOpacity(slider.doubleValue)
+        preferences.set(slider.doubleValue, forKey: "windowOpacity")
+    }
+
+    private func applyOpacity(_ opacity: Double) {
+        window.alphaValue = CGFloat(opacity)
+        opacityLabel.stringValue = "\(Int((opacity * 100).rounded()))%"
     }
 
     private func toolbarButton(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
