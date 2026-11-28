@@ -1,4 +1,5 @@
 import Cocoa
+import Carbon
 import WebKit
 
 private let startPage = """
@@ -265,9 +266,19 @@ final class Browser: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             pageView.widthAnchor.constraint(equalTo: body.widthAnchor)
         ])
 
-        // Accessory apps have no visible menu, so handle the browser's shortcuts in its window.
-        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+        let browserEvents: NSEvent.EventTypeMask = [.keyDown, .rightMouseDown, .rightMouseUp, .leftMouseDown]
+        NSEvent.addLocalMonitorForEvents(matching: browserEvents) { [weak self] event in
             guard let self, event.window === self.window else { return event }
+            switch event.type {
+            case .rightMouseDown, .rightMouseUp:
+                return nil
+            case .leftMouseDown:
+                return event.modifierFlags.contains(.control) ? nil : event
+            case .keyDown:
+                break
+            default:
+                return event
+            }
             if event.keyCode == 53, let picker = self.filePicker {
                 picker.cancel()
                 return nil
@@ -279,6 +290,15 @@ final class Browser: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 return nil
             }
             guard modifiers == [.command] else { return event }
+            let editAction: Selector? = switch (key, event.keyCode) {
+            case ("a", _), (_, UInt16(kVK_ANSI_A)): #selector(NSText.selectAll(_:))
+            case ("c", _), (_, UInt16(kVK_ANSI_C)): #selector(NSText.copy(_:))
+            case ("v", _), (_, UInt16(kVK_ANSI_V)): #selector(NSText.paste(_:))
+            default: nil
+            }
+            if let editAction {
+                return NSApp.sendAction(editAction, to: nil, from: self) ? nil : event
+            }
             switch key {
             case "l": self.focusAddress()
             case "r": self.refresh()

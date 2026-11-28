@@ -24,6 +24,7 @@ Use `./run.sh https://example.com` to open a specific page at launch. Use `./run
 | ⌘L | Focus the address field |
 | ⌘T / ⌘W | Open or close a tab |
 | ⌘⇧T | Reopen the most recently closed tab |
+| ⌘A / ⌘C / ⌘V | Select all, copy, or paste in the focused field or page |
 
 The stacked rectangles show the window on all macOS desktops (Spaces). The pin keeps it above ordinary windows.
 

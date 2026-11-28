@@ -3,7 +3,10 @@ set -euo pipefail
 cd "${0:A:h}"
 mkdir -p .build
 browser_binary=".build/Mandarin Browser"
-swiftc -module-cache-path .build/module-cache browser.swift file-picker.swift hotkeys.swift -o "$browser_binary" -framework Cocoa -framework WebKit -framework Carbon
+# Swift's compiled modules store the absolute cache path.
+cache_key="$(printf '%s' "$PWD" | shasum -a 256)"
+module_cache="$PWD/.build/module-cache-${cache_key%% *}"
+swiftc -module-cache-path "$module_cache" browser.swift file-picker.swift hotkeys.swift -o "$browser_binary" -framework Cocoa -framework WebKit -framework Carbon
 if [[ ${1:-} == --no-hotkeys ]]; then
   shift
   exec "$browser_binary" "$@"
